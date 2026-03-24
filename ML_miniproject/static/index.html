@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vegetable Price Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input[type="date"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background-color: white;
+            cursor: pointer;
+        }
+
+        select:hover, input[type="date"]:hover {
+            border-color: #667eea;
+        }
+
+        select:focus, input[type="date"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            animation: slideUp 0.3s ease;
+            position: relative;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 32px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s ease;
+            border: none;
+            background: none;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .modal-content h3 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+
+        .modal-content p {
+            margin: 15px 0;
+            font-size: 16px;
+            color: #666;
+        }
+
+        .modal-content strong {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .ok-button {
+            margin-top: 25px;
+            padding: 12px 30px;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .ok-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🥬 Vegetable Price Predictor</h2>
+        
+        <div class="form-group">
+            <label for="vegetable">Select Vegetable:</label>
+            <select id="vegetable">
+                <option value="" disabled selected>Loading vegetables...</option>
+            </select>
+            <div class="error-message" id="vegetable-error"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="date">Select Date:</label>
+            <input type="date" id="date">
+            <div class="error-message" id="date-error"></div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Predicting price...</p>
+        </div>
+
+        <button onclick="submitData()">Predict Price</button>
+    </div>
+    
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <button class="close" onclick="closeModal()">&times;</button>
+            <h3>Price Prediction Result</h3>
+            <p><strong>Price:</strong><br><span id="price-output"></span></p>
+            <p><strong>Model Accuracy:</strong><br><span id="accuracy-output"></span></p>
+            <button class="ok-button" onclick="closeModal()">OK</button>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize date input with today's date
+        document.getElementById('date').valueAsDate = new Date();
+
+        async function fetchVegetables() {
+            try {
+                let response = await fetch('http://127.0.0.1:8001/vegetables');
+                let data = await response.json();
+                console.log("Vegetables fetched:", data);
+                
+                let dropdown = document.getElementById('vegetable');
+                if (data.data && data.data.length > 0) {
+                    dropdown.innerHTML = '<option value="" disabled selected>Select a vegetable</option>';
+                    dropdown.innerHTML += data.data
+                        .sort()
+                        .map(veg => `<option value="${veg}">${veg}</option>`)
+                        .join('');
+                } else {
+                    dropdown.innerHTML = '<option value="">No vegetables available</option>';
+                }
+            } catch (error) {
+                console.error('Error fetching vegetables:', error);
+                document.getElementById('vegetable').innerHTML = '<option value="">Error loading vegetables</option>';
+            }
+        }
+
+        async function submitData() {
+            // Clear previous errors
+            document.getElementById('vegetable-error').style.display = 'none';
+            document.getElementById('date-error').style.display = 'none';
+
+            let vegetable = document.getElementById('vegetable').value;
+            let date = document.getElementById('date').value;
+            
+            // Validation
+            if (!vegetable) {
+                document.getElementById('vegetable-error').textContent = 'Please select a vegetable';
+                document.getElementById('vegetable-error').style.display = 'block';
+                return;
+            }
+            
+            if (!date) {
+                document.getElementById('date-error').textContent = 'Please select a date';
+                document.getElementById('date-error').style.display = 'block';
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+
+            try {
+                let response = await fetch('http://127.0.0.1:8001/data', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 'product': vegetable, 'date': date })
+                });
+                
+                let result = await response.json();
+                console.log("Response:", result);
+                
+                document.getElementById('loading').style.display = 'none';
+
+                if (result.Failed) {
+                    alert("Error: " + result.Failed);
+                } else {
+                    document.getElementById('price-output').textContent = result.data.Price;
+                    document.getElementById('accuracy-output').textContent = result.data.Accuracy;
+                    document.getElementById('modal').style.display = 'flex';
+                }
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                console.error('Error submitting data:', error);
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        // Fetch vegetables when page loads
+        window.onload = fetchVegetables;
+    </script>
+</body>
+</html>

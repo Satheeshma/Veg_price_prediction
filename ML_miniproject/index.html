@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vegetable Price Prediction</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #22c55e;
+            --primary-hover: #16a34a;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* Background picture with gradient overlay for contrast */
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(34, 197, 94, 0.6) 100%), 
+                        url('/static/veg1.png') center/cover no-repeat fixed;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        /* Floating background animation particles */
+        .circles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .circles li {
+            position: absolute;
+            display: block;
+            list-style: none;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            animation: animate 25s linear infinite;
+            bottom: -150px;
+            border-radius: 50%;
+        }
+
+        .circles li:nth-child(1) { left: 25%; width: 80px; height: 80px; animation-delay: 0s; }
+        .circles li:nth-child(2) { left: 10%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 12s; }
+        .circles li:nth-child(3) { left: 70%; width: 20px; height: 20px; animation-delay: 4s; }
+        .circles li:nth-child(4) { left: 40%; width: 60px; height: 60px; animation-delay: 0s; animation-duration: 18s; }
+        .circles li:nth-child(5) { left: 65%; width: 20px; height: 20px; animation-delay: 0s; }
+        .circles li:nth-child(6) { left: 75%; width: 110px; height: 110px; animation-delay: 3s; }
+        .circles li:nth-child(7) { left: 35%; width: 150px; height: 150px; animation-delay: 7s; }
+
+        @keyframes animate {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; border-radius: 0; }
+            100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; border-radius: 50%; }
+        }
+
+        /* Glassmorphism Container */
+        .container {
+            position: relative;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            transform: scale(0.95);
+            animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            z-index: 10;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .container h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            letter-spacing: 0.5px;
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+
+        select, input[type="date"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            cursor: pointer;
+        }
+        
+        select option {
+            background-color: var(--dark);
+            color: #fff;
+        }
+
+        select:focus, input[type="date"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        /* Update datepicker calendar icon color */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(34, 197, 94, 0.4);
+        }
+        
+        .btn-submit:active {
+            transform: translateY(1px);
+        }
+
+        /* Modal specific styling */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            padding: 35px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 380px;
+            text-align: center;
+            transform: translateY(30px) scale(0.95);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal.show .modal-content {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-content h3 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .result-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .result-box p {
+            margin: 8px 0;
+            font-size: 15px;
+            color: #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-box span {
+            font-weight: 700;
+            font-size: 17px;
+            color: #fff;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Loading Text Animation */
+        .loading {
+            display: none;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .loading::after {
+            content: " .";
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+        @keyframes dots {
+            0%, 20% { content: "."; }
+            40% { content: ".."; }
+            60% { content: "..."; }
+            80%, 100% { content: ""; }
+        }
+
+    </style>
+</head>
+
+<body>
+<ul class="circles">
+    <li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+</ul>
+
+<div class="container">
+    <h2>Market Price Predictor</h2>
+
+    <div class="input-group">
+        <label for="vegetable">Select Crop</label>
+        <select id="vegetable">
+            <option value="" disabled selected>Loading local market data...</option>
+        </select>
+    </div>
+
+    <div class="input-group">
+        <label for="date">Target Date</label>
+        <input type="date" id="date">
+    </div>
+
+    <button class="btn-submit" onclick="submitData()" id="submitBtn">Analyze Predictably</button>
+    <div class="loading" id="loadingText">Processing model inference</div>
+</div>
+
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <h3>Analysis Complete</h3>
+        <div class="result-box">
+            <p>Estimated Price <span id="price-output">-</span></p>
+            <p>Confidence <span id="accuracy-output">-</span></p>
+        </div>
+        <button class="close-btn" onclick="closeModal()">Close</button>
+    </div>
+</div>
+
+<script>
+async function fetchVegetables() {
+    try {
+        let response = await fetch('/vegetables');
+        let data = await response.json();
+
+        let dropdown = document.getElementById('vegetable');
+        dropdown.innerHTML =
+            `<option value="" disabled selected>Select a vegetable</option>` +
+            data.data.map(veg =>
+                `<option value="${veg}">${veg}</option>`
+            ).join('');
+    } catch (err) {
+        console.error(err);
+        document.getElementById('vegetable').innerHTML = 
+            `<option value="" disabled selected>Error loading crops</option>`;
+    }
+}
+
+async function submitData() {
+    let vegetable = document.getElementById('vegetable').value;
+    let date = document.getElementById('date').value;
+
+    if (!vegetable || !date) {
+        alert("Please select both a vegetable and a target date to proceed.");
+        return;
+    }
+
+    const submitBtn = document.getElementById('submitBtn');
+    const loadingText = document.getElementById('loadingText');
+    const modal = document.getElementById('modal');
+    
+    // UI Loading state
+    submitBtn.style.display = 'none';
+    loadingText.style.display = 'block';
+
+    try {
+        let response = await fetch('/data', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ product: vegetable, date: date })
+        });
+
+        let result = await response.json();
+
+        // Populate and show modal safely
+        document.getElementById('price-output').innerText = result.data.Price;
+        document.getElementById('accuracy-output').innerText = result.data.Accuracy;
+        
+        modal.classList.add('show');
+    } catch (error) {
+        console.error("Prediction Error:", error);
+        alert("Failed to analyze data. Please try again.");
+    } finally {
+        // Reset UI Loading state
+        submitBtn.style.display = 'block';
+        loadingText.style.display = 'none';
+    }
+}
+
+function closeModal() {
+    document.getElementById('modal').classList.remove('show');
+}
+
+// Automatically set today's date
+window.onload = () => {
+    fetchVegetables();
+    document.getElementById('date').valueAsDate = new Date();
+};
+</script>
+</body>
+</html>
